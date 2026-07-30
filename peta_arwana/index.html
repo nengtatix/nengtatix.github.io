@@ -1,1 +1,261 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Peta Jejak — KM Arwana 88 (Fiktif)</title>
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Special+Elite&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#e9dfc7;
+    --paper-2:#f2e9d3;
+    --ink:#2c2013;
+    --ink-soft:#5a4a34;
+    --line:#8a6a3a;
+    --rust:#a4402a;
+    --rust-dark:#7c2f1e;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;background:var(--paper);font-family:'Lora',serif;color:var(--ink);}
 
+  #app{display:flex;flex-direction:column;height:100%;}
+
+  header{
+    padding:18px 24px 14px;
+    text-align:center;
+    border-bottom:1px solid rgba(44,32,19,.25);
+    background:linear-gradient(180deg, var(--paper-2), var(--paper));
+    flex:0 0 auto;
+  }
+  .eyebrow{
+    font-family:'Special Elite', monospace;
+    letter-spacing:.25em;
+    font-size:11px;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+  }
+  .eyebrow::before,.eyebrow::after{content:"✦";margin:0 8px;color:var(--rust);font-size:9px;}
+  h1{
+    font-family:'Rye', serif;
+    font-size:clamp(22px,4vw,32px);
+    margin:6px 0 4px;
+  }
+  .sub{
+    font-family:'Special Elite', monospace;
+    font-size:11px;
+    color:var(--rust-dark);
+    letter-spacing:.1em;
+  }
+
+  #map{flex:1 1 auto; position:relative;}
+
+  .legend{
+    position:absolute; bottom:18px; left:18px;
+    background:var(--paper-2);
+    border:1px solid rgba(44,32,19,.3);
+    border-radius:3px;
+    padding:12px 16px;
+    font-family:'Lora',serif;
+    font-size:12px;
+    color:var(--ink-soft);
+    box-shadow:3px 4px 0 rgba(44,32,19,.1);
+    max-width:230px;
+    z-index:5;
+  }
+  .legend b{
+    display:block;
+    font-family:'Special Elite', monospace;
+    font-size:11px;
+    letter-spacing:.08em;
+    color:var(--ink);
+    margin-bottom:6px;
+  }
+  .legend .hint{margin-top:6px; opacity:.8; font-style:italic;}
+
+  /* marker */
+  .marker{
+    width:34px;height:34px;
+    border-radius:50%;
+    background:var(--paper-2);
+    border:2.5px solid var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Special Elite', monospace;
+    font-size:12px;
+    color:var(--ink);
+    box-shadow:0 2px 4px rgba(0,0,0,.35);
+    cursor:pointer;
+  }
+  .marker.alert{border-color:var(--rust-dark); color:var(--rust-dark);}
+
+  /* popup styling */
+  .maplibregl-popup-content{
+    background:var(--paper-2) !important;
+    border:1px solid rgba(44,32,19,.3);
+    border-radius:2px;
+    padding:16px 18px !important;
+    box-shadow:3px 4px 0 rgba(44,32,19,.15);
+    font-family:'Lora',serif;
+    max-width:270px;
+  }
+  .maplibregl-popup-tip{border-top-color:var(--paper-2) !important; border-bottom-color:var(--paper-2) !important;}
+  .pop-date{
+    font-family:'Special Elite', monospace;
+    font-size:11px;
+    letter-spacing:.08em;
+    color:var(--rust-dark);
+    text-transform:uppercase;
+    margin-bottom:4px;
+  }
+  .pop-title{
+    font-family:'Rye', serif;
+    font-size:16px;
+    margin:0 0 6px;
+    color:var(--ink);
+  }
+  .pop-desc{font-size:13px; line-height:1.55; color:var(--ink-soft); margin:0;}
+  .pop-coord{
+    margin-top:8px;
+    font-family:'Special Elite', monospace;
+    font-size:10px;
+    color:var(--ink-soft);
+    opacity:.75;
+  }
+
+  footer{
+    flex:0 0 auto;
+    text-align:center;
+    padding:8px;
+    font-family:'Special Elite', monospace;
+    font-size:10px;
+    color:var(--ink-soft);
+    background:var(--paper-2);
+    border-top:1px solid rgba(44,32,19,.25);
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="eyebrow">Peta Jejak Investigasi</div>
+    <h1>Rute Diam-diam KM Arwana 88</h1>
+    <div class="sub">Koordinat fiktif · sekitar Kepulauan Aru, Laut Arafura</div>
+  </header>
+  <div id="map">
+    <div class="legend">
+      <b>Cara Membaca Peta</b>
+      Klik setiap titik bernomor untuk melihat detail kejadian pada tanggal tersebut.
+      <div class="hint">Garis putus-putus = perkiraan rute pelayaran kapal (fiktif).</div>
+    </div>
+  </div>
+  <footer>Seluruh koordinat, nama kapal, dan pihak dalam peta ini bersifat fiktif — dibuat untuk ilustrasi/simulasi.</footer>
+</div>
+
+<script>
+  const events = [
+    {
+      n: 1, date: "18 Des 2026", title: "Izin Operasi Berakhir",
+      desc: "KM Arwana 88 seharusnya kembali ke dermaga untuk perpanjangan izin, namun tetap berada di laut. Izin baru yang dikirim ternyata tidak terdaftar.",
+      coord: [134.28, -6.08], alert:false
+    },
+    {
+      n: 2, date: "3 Jan 2027, 02.15 WIT", title: "Berangkat dari Pelabuhan Kecil",
+      desc: "Kapal berlayar dari dermaga kecil di Kepulauan Aru membawa 27 awak — pukat terlarang disembunyikan di bawah terpal.",
+      coord: [134.22, -6.04], alert:false
+    },
+    {
+      n: 3, date: "5 Jan 2027", title: "VMS Dimatikan",
+      desc: "Sinyal pelacakan hilang ±45 mil laut dari Kepulauan Aru atas perintah nakhoda. Kapal tak terpantau selama 9 hari.",
+      coord: [134.95, -6.34], alert:true
+    },
+    {
+      n: 4, date: "7–12 Jan 2027", title: "Menangkap di Zona Terlarang",
+      desc: "Kapal menurunkan pukat setiap malam di zona perlindungan ikan muda, menangkap >110 ton — jauh melampaui izin cumi resminya.",
+      coord: [135.42, -6.71], alert:true
+    },
+    {
+      n: 5, date: "13 Jan 2027", title: "Transshipment ke MV Northern Star",
+      desc: "Sekitar 80 ton hasil tangkapan dipindahkan ke kapal asing di luar jalur pelayaran umum — ditaksir bernilai Rp14,8 miliar.",
+      coord: [135.78, -7.02], alert:true
+    },
+    {
+      n: 6, date: "14 Jan 2027", title: "VMS Kembali Aktif",
+      desc: "Sinyal aktif kembali ±120 mil laut dari posisi terakhir sebelumnya. Laporan tangkapan yang dikirim (24 ton cumi) jauh lebih kecil dari kondisi sebenarnya.",
+      coord: [136.25, -7.48], alert:false
+    },
+    {
+      n: 7, date: "22 Jan 2027", title: "Kapal Ditangkap Patroli",
+      desc: "Ditemukan ±70 mil laut sebelah barat Kepulauan Aru setelah pengejaran hampir 2 jam. Ditemukan 31 ton ikan tak tercatat, pukat terlarang, dan VMS ganda yang dimodifikasi.",
+      coord: [133.52, -6.02], alert:true
+    }
+  ];
+
+  const map = new maplibregl.Map({
+    container: 'map',
+    style: {
+      version: 8,
+      sources: {
+        osm: {
+          type: 'raster',
+          tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+          tileSize: 256,
+          attribution: '© OpenStreetMap contributors'
+        }
+      },
+      layers: [
+        { id:'bg', type:'background', paint:{'background-color':'#dCe6ea'} },
+        { id:'osm', type:'raster', source:'osm' }
+      ]
+    },
+    center: [134.9, -6.6],
+    zoom: 6.6
+  });
+
+  map.addControl(new maplibregl.NavigationControl(), 'top-right');
+
+  map.on('load', () => {
+    // route line
+    map.addSource('route', {
+      type: 'geojson',
+      data: {
+        type: 'Feature',
+        geometry: { type: 'LineString', coordinates: events.map(e=>e.coord) }
+      }
+    });
+    map.addLayer({
+      id: 'route-line',
+      type: 'line',
+      source: 'route',
+      paint: {
+        'line-color': '#7c2f1e',
+        'line-width': 2.5,
+        'line-dasharray': [2, 2],
+        'line-opacity': 0.75
+      }
+    });
+
+    // markers
+    events.forEach(e=>{
+      const el = document.createElement('div');
+      el.className = 'marker' + (e.alert ? ' alert' : '');
+      el.textContent = e.n;
+
+      const popupHtml = `
+        <div class="pop-date">${e.date}</div>
+        <div class="pop-title">${e.title}</div>
+        <p class="pop-desc">${e.desc}</p>
+        <div class="pop-coord">${e.coord[1].toFixed(2)}°, ${e.coord[0].toFixed(2)}° · fiktif</div>
+      `;
+      const popup = new maplibregl.Popup({ offset: 20 }).setHTML(popupHtml);
+
+      new maplibregl.Marker({ element: el })
+        .setLngLat(e.coord)
+        .setPopup(popup)
+        .addTo(map);
+    });
+  });
+</script>
+</body>
+</html>
