@@ -1,1 +1,345 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Operasi Senyap — KM Arwana 88</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Special+Elite&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#e9dfc7;
+    --paper-2:#f2e9d3;
+    --ink:#2c2013;
+    --ink-soft:#5a4a34;
+    --line:#8a6a3a;
+    --rust:#a4402a;
+    --rust-dark:#7c2f1e;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse at top left, rgba(139,105,58,.10), transparent 55%),
+      radial-gradient(ellipse at bottom right, rgba(139,105,58,.12), transparent 55%),
+      var(--paper);
+    color:var(--ink);
+    font-family:'Lora', serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  /* paper grain texture */
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(44,32,19,.025) 0px, rgba(44,32,19,.025) 1px, transparent 1px, transparent 3px);
+    pointer-events:none;
+    z-index:0;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:64px 24px 100px;position:relative;z-index:1;}
 
+  /* ---------- HEADER ---------- */
+  header{text-align:center;margin-bottom:56px;position:relative;}
+  .eyebrow{
+    font-family:'Special Elite', monospace;
+    letter-spacing:.28em;
+    font-size:12px;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    margin-bottom:14px;
+  }
+  .eyebrow::before,.eyebrow::after{content:"✦";margin:0 10px;color:var(--rust);font-size:10px;}
+  h1{
+    font-family:'Rye', serif;
+    font-size:clamp(34px, 7vw, 58px);
+    line-height:1.05;
+    margin:0 0 6px;
+    color:var(--ink);
+    text-shadow:1px 1px 0 rgba(139,105,58,.25);
+  }
+  h1 span{display:block;color:var(--rust-dark);font-size:0.62em;margin-top:6px;}
+  .subline{
+    font-family:'Lora', serif;
+    font-style:italic;
+    color:var(--ink-soft);
+    font-size:15px;
+    max-width:520px;
+    margin:18px auto 0;
+    line-height:1.6;
+  }
+  .stamp{
+    display:inline-block;
+    margin-top:22px;
+    padding:7px 18px;
+    border:3px double var(--rust-dark);
+    color:var(--rust-dark);
+    font-family:'Special Elite', monospace;
+    font-size:12.5px;
+    letter-spacing:.18em;
+    transform:rotate(-4deg);
+    opacity:.85;
+    border-radius:3px;
+  }
+  hr.divider{
+    border:none;height:1px;
+    background:linear-gradient(90deg, transparent, var(--line), transparent);
+    margin:40px 0;
+  }
+
+  /* ---------- TIMELINE ---------- */
+  .timeline{position:relative;}
+  #wave{position:absolute; top:0; left:50%; transform:translateX(-50%); z-index:0; overflow:visible;}
+  #wave path{fill:none; stroke:var(--line); stroke-width:2.5; stroke-dasharray:1 9; stroke-linecap:round;}
+
+  .row{
+    position:relative;
+    display:grid;
+    grid-template-columns: 1fr 74px 1fr;
+    align-items:center;
+    min-height:190px;
+    z-index:1;
+  }
+  .node{
+    grid-column:2;
+    display:flex; align-items:center; justify-content:center;
+    position:relative;
+  }
+  .node .dot{
+    width:46px;height:46px;border-radius:50%;
+    background:var(--paper-2);
+    border:2.5px solid var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Special Elite', monospace;
+    font-size:11px;
+    color:var(--ink);
+    box-shadow:0 0 0 4px var(--paper), 0 2px 3px rgba(0,0,0,.15);
+  }
+  .card{
+    background:var(--paper-2);
+    border:1px solid rgba(44,32,19,.25);
+    border-radius:2px;
+    padding:18px 22px;
+    box-shadow:3px 4px 0 rgba(44,32,19,.08), inset 0 0 0 1px rgba(255,255,255,.15);
+    position:relative;
+  }
+  .card::before{
+    content:"";
+    position:absolute; top:10px; bottom:10px; width:2px;
+    background:var(--rust);
+    opacity:.55;
+  }
+  .row.left .card{margin-right:26px;}
+  .row.left .card::before{left:-1px;}
+  .row.right{grid-template-columns: 1fr 74px 1fr;}
+  .row.right .card{grid-column:3; margin-left:26px;}
+  .row.right .card::before{right:-1px;left:auto;}
+  .row.left .card{grid-column:1;}
+
+  .date{
+    font-family:'Special Elite', monospace;
+    font-size:11.5px;
+    letter-spacing:.08em;
+    color:var(--rust-dark);
+    text-transform:uppercase;
+    margin-bottom:6px;
+  }
+  .title{
+    font-family:'Rye', serif;
+    font-size:19px;
+    color:var(--ink);
+    margin:0 0 8px;
+    line-height:1.25;
+  }
+  p.desc{
+    margin:0;
+    font-size:14px;
+    line-height:1.6;
+    color:var(--ink-soft);
+  }
+  .tag{
+    display:inline-block;
+    margin-top:10px;
+    font-family:'Special Elite', monospace;
+    font-size:10px;
+    letter-spacing:.12em;
+    color:var(--ink-soft);
+    border:1px solid rgba(90,74,52,.4);
+    padding:2px 8px;
+    border-radius:20px;
+    opacity:.8;
+  }
+
+  footer{
+    text-align:center;
+    margin-top:40px;
+    font-family:'Special Elite', monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    letter-spacing:.05em;
+    opacity:.75;
+  }
+
+  @media (max-width:720px){
+    .row, .row.right{grid-template-columns: 60px 1fr;}
+    .node{grid-column:1;}
+    .row.left .card, .row.right .card{grid-column:2; margin:0 0 0 18px;}
+    .row.left .card::before, .row.right .card::before{left:-1px;right:auto;}
+    #wave{left:30px; transform:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Arsip Investigasi Maritim</div>
+    <h1>OPERASI SENYAP<span>Kapal KM Arwana 88</span></h1>
+    <p class="subline">Kronologi kasus fiktif dugaan penangkapan ikan ilegal, pemadaman sistem pelacakan,
+      dan jejak kepemilikan tersembunyi di perairan Laut Arafura, Desember 2026 – April 2027.</p>
+    <div class="stamp">Kasus Fiktif — Bukan Kejadian Nyata</div>
+  </header>
+
+  <hr class="divider">
+
+  <div class="timeline" id="timeline">
+    <svg id="wave"><path id="wavePath"/></svg>
+
+    <div class="row left">
+      <div class="card">
+        <div class="date">18 Des 2026</div>
+        <h3 class="title">Izin Operasi Berakhir</h3>
+        <p class="desc">Izin KM Arwana 88 kedaluwarsa. Kapal tak pernah kembali ke pelabuhan untuk
+          pemeriksaan — dokumen izin baru yang beredar ternyata tidak terdaftar di basis data pemerintah.</p>
+        <span class="tag">Log 01</span>
+      </div>
+      <div class="node"><div class="dot">01</div></div>
+    </div>
+
+    <div class="row right">
+      <div class="node"><div class="dot">02</div></div>
+      <div class="card">
+        <div class="date">3 Jan 2027 · 02.15 WIT</div>
+        <h3 class="title">Berangkat Diam-diam</h3>
+        <p class="desc">Kapal berlayar dari pelabuhan kecil di Kepulauan Aru membawa 27 awak —
+          seorang pekerja pelabuhan melihat jaring pukat terlarang disembunyikan di bawah terpal.</p>
+        <span class="tag">Log 02</span>
+      </div>
+    </div>
+
+    <div class="row left">
+      <div class="card">
+        <div class="date">5 Jan 2027</div>
+        <h3 class="title">Sinyal VMS Menghilang</h3>
+        <p class="desc">Sistem pelacakan kapal dimatikan atas perintah nakhoda, ±45 mil laut dari Kepulauan
+          Aru. Kapal hilang dari pemantauan selama sembilan hari.</p>
+        <span class="tag">Log 03</span>
+      </div>
+      <div class="node"><div class="dot">03</div></div>
+    </div>
+
+    <div class="row right">
+      <div class="node"><div class="dot">04</div></div>
+      <div class="card">
+        <div class="date">7–12 Jan 2027</div>
+        <h3 class="title">Menangkap di Zona Terlarang</h3>
+        <p class="desc">Lebih dari 110 ton ikan ditangkap di zona perlindungan ikan muda — jauh melampaui
+          izin resmi untuk penangkapan cumi. Tangkapan bernilai rendah dibuang mati ke laut.</p>
+        <span class="tag">Log 04</span>
+      </div>
+    </div>
+
+    <div class="row left">
+      <div class="card">
+        <div class="date">13 Jan 2027</div>
+        <h3 class="title">Pemindahan di Tengah Laut</h3>
+        <p class="desc">Sekitar 80 ton hasil tangkapan dipindahkan ke kapal asing MV Northern Star di luar
+          jalur pelayaran umum — ditaksir bernilai Rp14,8 miliar, tanpa izin transshipment.</p>
+        <span class="tag">Log 05</span>
+      </div>
+      <div class="node"><div class="dot">05</div></div>
+    </div>
+
+    <div class="row right">
+      <div class="node"><div class="dot">06</div></div>
+      <div class="card">
+        <div class="date">18 Jan 2027</div>
+        <h3 class="title">Bukti Bocor ke Jurnalis</h3>
+        <p class="desc">Rekaman pukat terlarang, awak terluka, dan koordinat pertemuan kapal berhasil
+          dikirim diam-diam kepada media fiktif Suara Bahari.</p>
+        <span class="tag">Log 06</span>
+      </div>
+    </div>
+
+    <div class="row left">
+      <div class="card">
+        <div class="date">20 Jan 2027</div>
+        <h3 class="title">Jejak ke Politisi Terungkap</h3>
+        <p class="desc">Struktur kepemilikan berlapis perusahaan mengarah ke kerabat politisi Darma
+          Wijanarko — kantor pemegang saham terbesar satu gedung dengan tim pemenangan pemilunya.</p>
+        <span class="tag">Log 07</span>
+      </div>
+      <div class="node"><div class="dot">07</div></div>
+    </div>
+
+    <div class="row right">
+      <div class="node"><div class="dot">08</div></div>
+      <div class="card">
+        <div class="date">22 Jan 2027</div>
+        <h3 class="title">Kapal Berhasil Ditangkap</h3>
+        <p class="desc">Setelah pengejaran hampir dua jam, patroli menaiki kapal: 31 ton ikan tak
+          tercatat, pukat terlarang, VMS ganda yang dimodifikasi, dan enam awak yang terluka ditemukan.</p>
+        <span class="tag">Log 08</span>
+      </div>
+    </div>
+
+    <div class="row left">
+      <div class="card">
+        <div class="date">April 2027</div>
+        <h3 class="title">Lima Tersangka Ditetapkan</h3>
+        <p class="desc">Nakhoda, manajer operasional, direktur perusahaan, mandor, dan pejabat pelabuhan
+          jadi tersangka. Darma Wijanarko masih berstatus saksi — memicu kritik publik.</p>
+        <span class="tag">Log 09</span>
+      </div>
+      <div class="node"><div class="dot">09</div></div>
+    </div>
+
+  </div>
+
+  <hr class="divider">
+  <footer>Seluruh nama, kapal, perusahaan, dan tokoh dalam arsip ini bersifat fiktif dan digunakan
+    semata untuk simulasi / ilustrasi.</footer>
+</div>
+
+<script>
+  function drawWave(){
+    const tl = document.getElementById('timeline');
+    const svg = document.getElementById('wave');
+    const path = document.getElementById('wavePath');
+    const dots = Array.from(document.querySelectorAll('.node .dot'));
+    const tlRect = tl.getBoundingClientRect();
+    const w = 74;
+    svg.setAttribute('width', w);
+    svg.setAttribute('height', tlRect.height);
+    svg.setAttribute('viewBox', `0 0 ${w} ${tlRect.height}`);
+
+    const pts = dots.map(d=>{
+      const r = d.getBoundingClientRect();
+      return (r.top - tlRect.top) + r.height/2;
+    });
+
+    let d = `M ${w/2} ${pts[0]}`;
+    for(let i=0;i<pts.length-1;i++){
+      const y0 = pts[i], y1 = pts[i+1];
+      const mid = (y0+y1)/2;
+      const bulge = (i % 2 === 0) ? w*0.85 : -w*0.35;
+      d += ` C ${w/2 + bulge} ${y0 + (mid-y0)*0.6}, ${w/2 + bulge} ${y1 - (y1-mid)*0.6}, ${w/2} ${y1}`;
+    }
+    path.setAttribute('d', d);
+  }
+  window.addEventListener('load', drawWave);
+  window.addEventListener('resize', drawWave);
+</script>
+</body>
+</html>
