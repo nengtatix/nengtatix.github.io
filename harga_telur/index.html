@@ -1,1 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Price of an Egg — Egg Prices &amp; Minimum Wages, 2025–2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<style>
+  :root{
+    --bg: #12161d;
+    --panel: #191f29;
+    --panel-2: #1e2530;
+    --rule: #2a3140;
+    --text: #ecebe4;
+    --text-muted: #8b93a1;
+    --text-dim: #626b7a;
+    --yolk: #f3b53f;
+    --yolk-dim: rgba(243,181,63,0.16);
+    --shell: #f4efe1;
 
+    --c-africa: #e4626f;
+    --c-asia: #4fc1b0;
+    --c-europe: #6e93d6;
+    --c-namerica: #b98ce0;
+    --c-samerica: #7ed08a;
+    --c-oceania: #e896c4;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html,body{
+    margin:0; padding:0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection{ background: var(--yolk-dim); color: var(--yolk); }
+
+  a{ color: var(--yolk); }
+
+  .wrap{
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 28px 64px;
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    display:flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 30px;
+    position: relative;
+  }
+
+  .eyebrow{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--yolk);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .eyebrow svg{ display:block; }
+
+  h1{
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-weight: 600;
+    font-size: clamp(32px, 5vw, 50px);
+    line-height: 1.04;
+    margin: 0;
+    letter-spacing: -0.01em;
+    max-width: 14ch;
+  }
+  h1 em{
+    font-style: italic;
+    font-weight: 500;
+    color: var(--yolk);
+  }
+
+  .dek{
+    color: var(--text-muted);
+    font-size: 15px;
+    line-height: 1.55;
+    max-width: 62ch;
+    margin: 2px 0 0;
+  }
+  .dek b{ color: var(--text); font-weight: 600; }
+
+  /* ---------- Stat strip ---------- */
+  .stats{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    overflow:hidden;
+    margin: 26px 0 8px;
+  }
+  .stat{
+    background: var(--panel);
+    padding: 16px 18px;
+  }
+  .stat .num{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 21px;
+    font-weight: 500;
+    color: var(--shell);
+    display:flex;
+    align-items:baseline;
+    gap: 4px;
+  }
+  .stat .num .unit{
+    font-size: 12px;
+    color: var(--text-dim);
+    font-weight: 400;
+  }
+  .stat .lbl{
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* ---------- Controls ---------- */
+  .controls{
+    display:flex;
+    flex-wrap: wrap;
+    align-items:center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 34px 0 6px;
+  }
+
+  .tabs{
+    display:inline-flex;
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .tab{
+    appearance:none;
+    border:none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 16px;
+    border-radius: 999px;
+    cursor:pointer;
+    transition: color .18s ease, background .18s ease;
+    white-space: nowrap;
+  }
+  .tab:hover{ color: var(--text); }
+  .tab.active{
+    background: var(--yolk);
+    color: #221604;
+  }
+
+  .search-wrap{
+    position: relative;
+    flex: 0 0 auto;
+  }
+  .search-wrap input{
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    padding: 9px 16px 9px 34px;
+    width: 200px;
+    outline: none;
+    transition: border-color .18s ease, width .18s ease;
+  }
+  .search-wrap input:focus{ border-color: var(--yolk); width: 230px; }
+  .search-wrap input::placeholder{ color: var(--text-dim); }
+  .search-wrap svg{
+    position:absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    color: var(--text-dim); pointer-events:none;
+  }
+
+  .legend{
+    display:flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 18px 0 2px;
+  }
+  .chip{
+    display:inline-flex;
+    align-items:center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 6px 12px 6px 9px;
+    cursor: pointer;
+    user-select:none;
+    transition: opacity .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .chip .dot{
+    width: 9px; height: 9px; border-radius: 50%;
+    flex: 0 0 auto;
+  }
+  .chip.active{ color: var(--text); border-color: currentColor; }
+  .chip.off{ opacity: 0.35; }
+  .chip:hover{ opacity: 1; }
+
+  .legend-tail{
+    margin-left: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    display:flex;
+    align-items:center;
+    padding: 6px 2px;
+  }
+
+  /* ---------- Chart ---------- */
+  .chart-shell{
+    margin-top: 20px;
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    background: var(--panel);
+    overflow: hidden;
+  }
+  .chart-scroll{
+    max-height: 640px;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .chart-scroll::-webkit-scrollbar{ width: 9px; }
+  .chart-scroll::-webkit-scrollbar-track{ background: transparent; }
+  .chart-scroll::-webkit-scrollbar-thumb{ background: var(--rule); border-radius: 8px; }
+  .chart-scroll::-webkit-scrollbar-thumb:hover{ background: #3a4358; }
+
+  svg{ display:block; width: 100%; }
+
+  .axis-label{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    fill: var(--text-dim);
+  }
+  .grid line{ stroke: var(--rule); stroke-dasharray: 2 3; }
+  .grid path{ stroke: none; }
+
+  .country-label{
+    font-family: 'Inter', sans-serif;
+    font-size: 11.5px;
+    font-weight: 500;
+    fill: var(--text-muted);
+    transition: fill .15s ease;
+  }
+  .row-hit:hover ~ .country-label,
+  .row.hovered .country-label{ fill: var(--shell); }
+
+  .value-label{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    fill: var(--text-dim);
+  }
+  .row.hovered .value-label{ fill: var(--shell); }
+
+  .stem{ stroke-linecap: round; transition: stroke-width .12s ease, opacity .15s ease; }
+  .row.hovered .stem{ stroke-width: 3.4px !important; }
+  .row.dimmed{ opacity: 0.13; }
+
+  .egg-mark{ transition: transform .12s ease; transform-box: fill-box; transform-origin: center; }
+  .row.hovered .egg-mark{ transform: scale(1.35); }
+
+  .row-hit{ fill: transparent; cursor: pointer; }
+
+  /* ---------- Tooltip ---------- */
+  #tooltip{
+    position: fixed;
+    pointer-events: none;
+    z-index: 40;
+    background: #0e1218;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    min-width: 210px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity .12s ease, transform .12s ease;
+  }
+  #tooltip.show{ opacity: 1; transform: translateY(0); }
+  #tooltip .tt-title{
+    font-family: 'Fraunces', serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--shell);
+    display:flex; align-items:center; gap:8px;
+    margin-bottom: 8px;
+  }
+  #tooltip .tt-title .swatch{ width:9px; height:9px; border-radius:50%; }
+  #tooltip .tt-row{
+    display:flex; justify-content: space-between; gap: 18px;
+    color: var(--text-muted);
+    padding: 2px 0;
+  }
+  #tooltip .tt-row b{
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text);
+    font-weight: 500;
+  }
+  #tooltip .tt-note{
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--rule);
+    color: var(--text-dim);
+    font-size: 11.5px;
+  }
+
+  footer{
+    margin-top: 26px;
+    color: var(--text-dim);
+    font-size: 11.5px;
+    line-height: 1.6;
+    display:flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .empty-state{
+    padding: 60px 20px;
+    text-align:center;
+    color: var(--text-dim);
+    font-size: 13px;
+  }
+
+  @media (max-width: 720px){
+    .wrap{ padding: 28px 16px 48px; }
+    .stats{ grid-template-columns: repeat(2, 1fr); }
+    .controls{ flex-direction: column; align-items: flex-start; }
+    .search-wrap input{ width: 100%; }
+    .search-wrap{ width: 100%; }
+    .legend-tail{ display:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">
+      <svg width="13" height="16" viewBox="0 0 13 16" fill="none"><path d="M6.5 15.4c3.4 0 6-2.5 6-6.3C12.5 5.2 9 .6 6.5.6S.5 5.2.5 9.1c0 3.8 2.6 6.3 6 6.3Z" fill="currentColor"/></svg>
+      Global Cost-of-Living Dashboard
+    </div>
+    <h1>The price of an egg,<br>the worth of an <em>hour</em></h1>
+    <p class="dek">
+      A dozen eggs costs <b>$8.12</b> in Switzerland and <b>$1.40</b> in Pakistan — but that tells you
+      almost nothing on its own. This compares egg prices against minimum wages across
+      <b>79 countries</b>, so you can see where a month's lowest legal pay actually buys the most
+      breakfast.
+    </p>
+  </header>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="controls">
+    <div class="tabs" id="tabs"></div>
+    <div class="search-wrap">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="search" placeholder="Find a country…" autocomplete="off">
+    </div>
+  </div>
+
+  <div class="legend" id="legend"></div>
+
+  <div class="chart-shell">
+    <div class="chart-scroll" id="chartScroll">
+      <svg id="chart"></svg>
+      <div class="empty-state" id="emptyState" style="display:none;">No countries match your filters. Try clearing the search or re-enabling a region.</div>
+    </div>
+  </div>
+
+  <footer>
+    <span>Sources: egg prices — GlobalProductPrices.com (Jan 2026) · minimum wages — WageIndicator, WorldPopulationReview, Deel, Playroll, Eurofound, and national labor ministries (2025–2026). "CBA/Sector" = no statutory minimum; figure is a collective-bargaining floor estimate.</span>
+    <span>Click a region chip to isolate it · hover any egg for details</span>
+  </footer>
+
+</div>
+
+<div id="tooltip"></div>
+
+<script>
+/* ============================= DATA ============================= */
+const RAW = [
+["Switzerland",8.12,4675.00,"CBA/Sector",575.7,"High","Europe"],
+["Norway",7.18,1869.00,"CBA/Sector",260.3,"Medium","Europe"],
+["Australia",7.18,2691.00,"Statutory",374.8,"High","Oceania"],
+["New Zealand",7.06,2316.00,"Statutory",328.0,"High","Oceania"],
+["Uruguay",6.25,605.00,"Statutory",96.8,"Low","South America"],
+["Czechia",5.17,1094.90,"Statutory",211.8,"Medium","Europe"],
+["Sweden",5.04,2439.00,"CBA/Sector",483.9,"High","Europe"],
+["Belgium",5.02,2502.60,"Statutory",498.5,"High","Europe"],
+["Denmark",4.91,2250.00,"CBA/Sector",458.2,"High","Europe"],
+["Austria",4.90,1651.00,"CBA/Sector",336.9,"Medium","Europe"],
+["United Kingdom",4.87,2849.00,"Statutory",585.0,"High","Europe"],
+["Ireland",4.78,2879.50,"Statutory",602.4,"High","Europe"],
+["Hong Kong",4.71,530.00,"Statutory",112.5,"Low","Asia"],
+["Italy",4.65,1470.00,"CBA/Sector",316.1,"Medium","Europe"],
+["Germany",4.62,2829.40,"Statutory",612.4,"High","Europe"],
+["United States",4.62,1256.20,"Statutory",271.9,"Medium","North America"],
+["Greece",4.57,1216.90,"Statutory",266.3,"Medium","Europe"],
+["Israel",4.47,1680.20,"Statutory",375.9,"Medium","Asia"],
+["Ghana",4.46,32.00,"Statutory",7.2,"Minimal","Africa"],
+["France",4.27,2160.10,"Statutory",505.9,"High","Europe"],
+["Slovakia",4.20,1084.20,"Statutory",258.1,"Medium","Europe"],
+["Lithuania",4.20,1366.20,"Statutory",325.3,"Medium","Europe"],
+["Latvia",4.06,924.30,"Statutory",227.7,"Low","Europe"],
+["Romania",4.04,942.00,"Statutory",233.2,"Low","Europe"],
+["Poland",3.96,1349.60,"Statutory",340.8,"Medium","Europe"],
+["Chile",3.96,555.50,"Statutory",140.3,"Low","South America"],
+["Finland",3.82,1613.00,"CBA/Sector",422.3,"Medium","Europe"],
+["Spain",3.80,1636.40,"Statutory",430.6,"Medium","Europe"],
+["Hungary",3.80,993.00,"Statutory",261.3,"Low","Europe"],
+["Portugal",3.61,1271.40,"Statutory",352.2,"Medium","Europe"],
+["Puerto Rico",3.58,1680.00,"Statutory",469.3,"Medium","North America"],
+["Morocco",3.51,332.50,"Statutory",94.7,"Low","Africa"],
+["Netherlands",3.45,2249.00,"Statutory",651.9,"High","Europe"],
+["Croatia",3.44,1244.20,"Statutory",361.7,"Medium","Europe"],
+["South Africa",3.20,268.80,"Statutory",84.0,"Very Low","Africa"],
+["Mexico",3.16,330.00,"Statutory",104.4,"Low","North America"],
+["South Korea",3.04,1182.00,"Statutory",388.8,"Medium","Asia"],
+["Japan",2.96,1244.70,"Statutory",420.5,"Medium","Asia"],
+["Slovenia",2.93,1514.30,"Statutory",516.8,"Medium","Europe"],
+["Canada",2.89,2191.60,"Statutory",758.3,"High","North America"],
+["Colombia",2.73,384.40,"Statutory",140.8,"Low","South America"],
+["UAE",2.72,1634.00,"Statutory",600.7,"Medium","Asia"],
+["Ivory Coast",2.71,124.20,"Statutory",45.8,"Very Low","Africa"],
+["Singapore",2.68,1415.00,"CBA/Sector",528.0,"Medium","Asia"],
+["Nigeria",2.66,45.50,"Statutory",17.1,"Minimal","Africa"],
+["Malaysia",2.60,430.50,"Statutory",165.6,"Low","Asia"],
+["Serbia",2.57,881.60,"Statutory",343.0,"Low","Europe"],
+["Thailand",2.54,252.60,"Statutory",99.4,"Very Low","Asia"],
+["Jordan",2.54,409.00,"Statutory",161.0,"Low","Asia"],
+["Peru",2.49,331.80,"Statutory",133.3,"Low","South America"],
+["Turkey",2.47,759.40,"Statutory",307.4,"Low","Asia"],
+["Brazil",2.42,303.80,"Statutory",125.5,"Low","South America"],
+["Tanzania",2.37,32.00,"Statutory",13.5,"Minimal","Africa"],
+["Saudi Arabia",2.34,1067.00,"Statutory",456.0,"Medium","Asia"],
+["Ecuador",2.33,482.00,"Statutory",206.9,"Low","South America"],
+["Cameroon",2.32,60.10,"Statutory",25.9,"Minimal","Africa"],
+["China",2.28,391.70,"Statutory",171.8,"Low","Asia"],
+["Philippines",2.23,254.60,"Statutory",114.2,"Very Low","Asia"],
+["Russia",2.21,242.50,"Statutory",109.7,"Very Low","Europe"],
+["Kuwait",2.21,195.40,"Statutory",88.4,"Very Low","Asia"],
+["Ukraine",2.10,202.90,"Statutory",96.6,"Very Low","Europe"],
+["Vietnam",2.10,212.40,"Statutory",101.1,"Very Low","Asia"],
+["Paraguay",2.09,405.90,"Statutory",194.2,"Low","South America"],
+["Tunisia",2.01,149.00,"Statutory",74.1,"Very Low","Africa"],
+["Dominican Republic",2.01,269.90,"Statutory",134.3,"Very Low","North America"],
+["Costa Rica",1.94,726.00,"Statutory",374.2,"Low","North America"],
+["India",1.89,43.20,"Statutory",22.9,"Minimal","Asia"],
+["Kenya",1.89,116.90,"Statutory",61.9,"Very Low","Africa"],
+["Guatemala",1.89,513.10,"Statutory",271.5,"Low","North America"],
+["Uganda",1.83,35.10,"Statutory",19.2,"Minimal","Africa"],
+["Bolivia",1.81,469.00,"Statutory",259.1,"Low","South America"],
+["Kazakhstan",1.80,161.50,"Statutory",89.7,"Very Low","Asia"],
+["Azerbaijan",1.80,235.30,"Statutory",130.7,"Very Low","Asia"],
+["Indonesia",1.79,343.80,"Statutory",192.1,"Low","Asia"],
+["Zambia",1.77,52.80,"Statutory",29.8,"Minimal","Africa"],
+["Sri Lanka",1.69,56.50,"Statutory",33.4,"Minimal","Asia"],
+["Egypt",1.57,146.70,"Statutory",93.4,"Very Low","Africa"],
+["Bangladesh",1.55,101.50,"Statutory",65.5,"Very Low","Asia"],
+["Pakistan",1.40,129.90,"Statutory",92.8,"Very Low","Asia"]
+];
+
+const data = RAW.map(d => ({
+  country: d[0], egg: d[1], wage: d[2], status: d[3], buy: d[4], tier: d[5], continent: d[6]
+}));
+
+/* ============================= CONFIG ============================= */
+const CONTINENT_COLOR = {
+  "Africa": "var(--c-africa)",
+  "Asia": "var(--c-asia)",
+  "Europe": "var(--c-europe)",
+  "North America": "var(--c-namerica)",
+  "South America": "var(--c-samerica)",
+  "Oceania": "var(--c-oceania)"
+};
+const CONTINENT_HEX = {
+  "Africa": "#e4626f", "Asia": "#4fc1b0", "Europe": "#6e93d6",
+  "North America": "#b98ce0", "South America": "#7ed08a", "Oceania": "#e896c4"
+};
+const CONTINENTS = Object.keys(CONTINENT_COLOR);
+
+const METRICS = {
+  wage: {
+    key: "wage", label: "Minimum Wage", short: "Wage",
+    axisFmt: v => "$" + d3.format(",.0f")(v),
+    valFmt: v => "$" + d3.format(",.0f")(v) + "/mo",
+    sub: "monthly minimum wage, converted to USD"
+  },
+  egg: {
+    key: "egg", label: "Egg Price", short: "Egg price",
+    axisFmt: v => "$" + v.toFixed(2),
+    valFmt: v => "$" + v.toFixed(2) + "/dz",
+    sub: "price of one dozen eggs, in USD"
+  },
+  buy: {
+    key: "buy", label: "Egg Buying Power", short: "Buying power",
+    axisFmt: v => d3.format(",.0f")(v),
+    valFmt: v => d3.format(",.0f")(v) + " dz/mo",
+    sub: "dozens of eggs one month of minimum wage can buy"
+  }
+};
+
+let currentMetric = "wage";
+let activeContinents = new Set(CONTINENTS);
+let searchTerm = "";
+let hoveredCountry = null;
+
+/* ============================= STAT STRIP ============================= */
+function renderStats(){
+  const avgEgg = d3.mean(data, d => d.egg);
+  const avgWage = d3.mean(data, d => d.wage);
+  const best = data.reduce((a,b) => b.buy > a.buy ? b : a);
+  const worst = data.reduce((a,b) => b.buy < a.buy ? b : a);
+  const gap = (best.buy / worst.buy);
+
+  const stats = [
+    { num: data.length, unit: "countries", lbl: "Tracked in this comparison" },
+    { num: "$" + avgEgg.toFixed(2), unit: "/dozen", lbl: "Average egg price, global" },
+    { num: "$" + d3.format(",.0f")(avgWage), unit: "/month", lbl: "Average minimum wage, global" },
+    { num: d3.format(",.0f")(gap) + "×", unit: `${best.country} vs ${worst.country}`, lbl: "Widest gap in egg buying power" }
+  ];
+
+  const el = d3.select("#stats").selectAll(".stat").data(stats).join("div").attr("class","stat");
+  el.html(d => `<div class="num">${d.num}<span class="unit">${d.unit}</span></div><div class="lbl">${d.lbl}</div>`);
+}
+
+/* ============================= TABS ============================= */
+function renderTabs(){
+  const el = d3.select("#tabs").selectAll(".tab")
+    .data(Object.values(METRICS))
+    .join("button")
+    .attr("class", d => "tab" + (d.key === currentMetric ? " active" : ""))
+    .text(d => d.label)
+    .on("click", (event, d) => {
+      currentMetric = d.key;
+      renderTabs();
+      renderChart(true);
+    });
+}
+
+/* ============================= LEGEND ============================= */
+function renderLegend(){
+  const el = d3.select("#legend").selectAll(".chip")
+    .data(CONTINENTS)
+    .join(enter => {
+      const c = enter.append("div").attr("class","chip");
+      c.append("span").attr("class","dot");
+      c.append("span").attr("class","label");
+      return c;
+    });
+
+  el.attr("class", d => "chip" + (activeContinents.has(d) ? " active" : " off"))
+    .style("color", d => activeContinents.has(d) ? CONTINENT_HEX[d] : null)
+    .style("border-color", d => activeContinents.has(d) ? CONTINENT_HEX[d] : null)
+    .on("click", (event, d) => {
+      if (activeContinents.has(d)) activeContinents.delete(d);
+      else activeContinents.add(d);
+      renderLegend();
+      renderChart(true);
+    });
+
+  el.select(".dot").style("background", d => CONTINENT_HEX[d]);
+  el.select(".label").text(d => `${d} · ${data.filter(x=>x.continent===d).length}`);
+
+  d3.select("#legend").selectAll(".legend-tail").remove();
+  d3.select("#legend").append("div").attr("class","legend-tail")
+    .text(activeContinents.size === CONTINENTS.length ? "" : `showing ${activeContinents.size} of ${CONTINENTS.length} regions`);
+}
+
+/* ============================= CHART ============================= */
+const margin = { top: 34, right: 64, bottom: 6, left: 152 };
+const rowHeight = 17.5;
+const eggW = 5.4, eggH = 7;
+
+const svg = d3.select("#chart");
+const gGrid = svg.append("g").attr("class","grid");
+const gAxis = svg.append("g").attr("class","axis");
+const gRows = svg.append("g").attr("class","rows");
+
+const eggPath = "M0,-7 C3.2,-7 5.4,-2.6 5.4,1.1 C5.4,5 3,7 0,7 C-3,7 -5.4,5 -5.4,1.1 C-5.4,-2.6 -3.2,-7 0,-7 Z";
+
+function getWidth(){
+  return document.getElementById("chartScroll").clientWidth || 900;
+}
+
+function renderChart(animate){
+  const w = getWidth();
+  const metric = METRICS[currentMetric];
+
+  const filtered = data.filter(d =>
+    activeContinents.has(d.continent) &&
+    d.country.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+  const sorted = filtered.slice().sort((a,b) => d3.descending(a[metric.key], b[metric.key]));
+
+  d3.select("#emptyState").style("display", sorted.length === 0 ? "block" : "none");
+
+  const height = margin.top + margin.bottom + Math.max(sorted.length,1) * rowHeight;
+  svg.attr("width", w).attr("height", height).attr("viewBox", `0 0 ${w} ${height}`);
+
+  const innerW = w - margin.left - margin.right;
+  const maxVal = d3.max(data, d => d[metric.key]) || 1;
+  const x = d3.scaleLinear().domain([0, maxVal * 1.06]).range([0, innerW]);
+
+  /* grid + axis */
+  const ticks = x.ticks(6);
+  gGrid.attr("transform", `translate(${margin.left},${margin.top})`)
+    .selectAll("line").data(ticks).join("line")
+    .attr("x1", d => x(d)).attr("x2", d => x(d))
+    .attr("y1", 0).attr("y2", height - margin.top - margin.bottom + 6);
+
+  gAxis.attr("transform", `translate(${margin.left},${margin.top - 14})`)
+    .selectAll("text.axis-label").data(ticks).join("text")
+    .attr("class","axis-label")
+    .attr("x", d => x(d)).attr("y", 0)
+    .attr("text-anchor", "middle")
+    .text(d => metric.axisFmt(d));
+
+  gAxis.selectAll("text.metric-title").data([metric]).join("text")
+    .attr("class","metric-title axis-label")
+    .attr("x", 0).attr("y", -18)
+    .attr("text-anchor","start")
+    .style("font-size","12px")
+    .style("fill","var(--shell)")
+    .text(d => `Sorted by ${d.label} — highest first · ${d.sub}`);
+
+  /* rows */
+  const row = gRows.selectAll("g.row").data(sorted, d => d.country);
+
+  row.exit().transition().duration(animate ? 300 : 0).style("opacity",0).remove();
+
+  const rowEnter = row.enter().append("g").attr("class","row");
+
+  rowEnter.append("line").attr("class","stem");
+  rowEnter.append("path").attr("class","egg-mark").attr("d", eggPath);
+  rowEnter.append("text").attr("class","country-label");
+  rowEnter.append("text").attr("class","value-label");
+  rowEnter.append("rect").attr("class","row-hit");
+
+  const rowAll = rowEnter.merge(row);
+
+  rowAll.attr("class", d => "row" + (hoveredCountry === d.country ? " hovered" : ""));
+
+  rowAll.transition().duration(animate ? 420 : 0).ease(d3.easeCubicOut)
+    .attr("transform", (d,i) => `translate(${margin.left}, ${margin.top + i * rowHeight + rowHeight/2})`);
+
+  rowAll.select(".stem")
+    .attr("stroke", d => CONTINENT_HEX[d.continent])
+    .attr("stroke-width", 2)
+    .attr("stroke-opacity", 0.55)
+    .transition().duration(animate ? 420 : 0).ease(d3.easeCubicOut)
+    .attr("x1", 0).attr("y1", 0)
+    .attr("x2", d => x(d[metric.key])).attr("y2", 0);
+
+  rowAll.select(".egg-mark")
+    .attr("fill", d => CONTINENT_HEX[d.continent])
+    .transition().duration(animate ? 420 : 0).ease(d3.easeCubicOut)
+    .attr("transform", d => `translate(${x(d[metric.key])},0) rotate(8)`);
+
+  rowAll.select(".country-label")
+    .attr("x", -12).attr("y", 4)
+    .attr("text-anchor", "end")
+    .text(d => d.country);
+
+  rowAll.select(".value-label")
+    .attr("y", 4)
+    .transition().duration(animate ? 420 : 0).ease(d3.easeCubicOut)
+    .attr("x", d => x(d[metric.key]) + 13)
+    .textTween(function(d){
+      const node = this;
+      const prev = node.__prevVal ?? d[metric.key];
+      node.__prevVal = d[metric.key];
+      const i = d3.interpolateNumber(prev, d[metric.key]);
+      return t => metric.valFmt(i(t));
+    });
+
+  rowAll.select(".row-hit")
+    .attr("x", -margin.left).attr("y", -rowHeight/2)
+    .attr("width", innerW + margin.left + margin.right).attr("height", rowHeight)
+    .on("mouseenter", (event, d) => { hoveredCountry = d.country; refreshHover(); showTooltip(event, d, metric); })
+    .on("mousemove", (event, d) => positionTooltip(event))
+    .on("mouseleave", () => { hoveredCountry = null; refreshHover(); hideTooltip(); });
+
+  rowAll.classed("dimmed", d => hoveredCountry && hoveredCountry !== d.country);
+}
+
+function refreshHover(){
+  gRows.selectAll("g.row")
+    .classed("hovered", d => hoveredCountry === d.country)
+    .classed("dimmed", d => hoveredCountry && hoveredCountry !== d.country);
+}
+
+/* ============================= TOOLTIP ============================= */
+const tooltip = d3.select("#tooltip");
+
+function showTooltip(event, d, metric){
+  tooltip.html(`
+    <div class="tt-title"><span class="swatch" style="background:${CONTINENT_HEX[d.continent]}"></span>${d.country}</div>
+    <div class="tt-row"><span>Egg price</span><b>$${d.egg.toFixed(2)} / dozen</b></div>
+    <div class="tt-row"><span>Minimum wage</span><b>$${d3.format(",.0f")(d.wage)} / month</b></div>
+    <div class="tt-row"><span>Egg buying power</span><b>${d3.format(",.0f")(d.buy)} dz / month</b></div>
+    <div class="tt-row"><span>Wage tier</span><b>${d.tier}</b></div>
+    <div class="tt-note">${d.continent} · ${d.status === "CBA/Sector" ? "no national statutory wage — figure is a sector/collective-bargaining floor" : "statutory national minimum wage"}</div>
+  `);
+  tooltip.classed("show", true);
+  positionTooltip(event);
+}
+function positionTooltip(event){
+  const pad = 16;
+  const tw = tooltip.node().offsetWidth, th = tooltip.node().offsetHeight;
+  let left = event.clientX + pad;
+  let top = event.clientY - th/2;
+  if (left + tw > window.innerWidth - 12) left = event.clientX - tw - pad;
+  if (top < 12) top = 12;
+  if (top + th > window.innerHeight - 12) top = window.innerHeight - th - 12;
+  tooltip.style("left", left + "px").style("top", top + "px");
+}
+function hideTooltip(){ tooltip.classed("show", false); }
+
+/* ============================= SEARCH ============================= */
+d3.select("#search").on("input", function(){
+  searchTerm = this.value.trim();
+  renderChart(true);
+});
+
+/* ============================= INIT ============================= */
+renderStats();
+renderTabs();
+renderLegend();
+renderChart(false);
+
+let resizeTimer;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => renderChart(false), 120);
+});
+</script>
+
+</body>
+</html>
