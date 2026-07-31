@@ -1,1 +1,290 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Peta SMK Jurusan NKPI — Jawa Tengah</title>
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0e2438;
+    --navy-2:#123049;
+    --teal:#1c8c86;
+    --amber:#e8a63c;
+    --paper:#f4f6f5;
+    --card:#ffffff;
+    --ink:#16232f;
+    --ink-soft:#5b6b76;
+    --line:#dfe6e6;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;font-family:'Inter',sans-serif;color:var(--ink);background:var(--paper);}
+  #app{display:flex;flex-direction:column;height:100%;}
 
+  header{
+    background:linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+    color:#eef4f4;
+    padding:20px 28px;
+    display:flex; align-items:center; justify-content:space-between;
+    flex:0 0 auto;
+    gap:20px;
+    flex-wrap:wrap;
+    border-bottom:3px solid var(--amber);
+  }
+  .brand{display:flex; align-items:center; gap:14px;}
+  .brand-icon{
+    width:44px;height:44px;border-radius:10px;
+    background:rgba(232,166,60,.15);
+    border:1.5px solid var(--amber);
+    display:flex;align-items:center;justify-content:center;
+    font-size:20px;
+    flex:0 0 auto;
+  }
+  h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:clamp(17px,2.4vw,23px);
+    margin:0;
+    line-height:1.2;
+  }
+  .brand .tag{
+    font-size:11.5px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:#a9c3c3;
+    margin-top:3px;
+  }
+  .stats{
+    display:flex; gap:22px;
+  }
+  .stat{text-align:center;}
+  .stat b{
+    display:block;
+    font-family:'Space Grotesk', sans-serif;
+    font-size:22px;
+    color:var(--amber);
+  }
+  .stat span{font-size:10.5px; color:#a9c3c3; letter-spacing:.06em; text-transform:uppercase;}
+
+  main{flex:1 1 auto; display:flex; min-height:0;}
+
+  #sidebar{
+    width:320px; flex:0 0 auto;
+    background:var(--card);
+    border-right:1px solid var(--line);
+    display:flex; flex-direction:column;
+    min-height:0;
+  }
+  .search-box{padding:14px 16px; border-bottom:1px solid var(--line); flex:0 0 auto;}
+  .search-box input{
+    width:100%; padding:10px 12px;
+    border:1.5px solid var(--line); border-radius:8px;
+    font-family:'Inter',sans-serif; font-size:13.5px;
+    outline:none;
+  }
+  .search-box input:focus{border-color:var(--teal);}
+  #list{overflow-y:auto; flex:1 1 auto;}
+  .item{
+    padding:13px 16px;
+    border-bottom:1px solid var(--line);
+    cursor:pointer;
+    transition:background .15s;
+    display:flex; gap:12px;
+  }
+  .item:hover{background:#eef6f5;}
+  .item.active{background:#e4f2f0; border-left:3px solid var(--teal); padding-left:13px;}
+  .item .num{
+    flex:0 0 auto;
+    width:26px;height:26px;border-radius:50%;
+    background:var(--navy); color:#fff;
+    font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:11.5px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .item .info b{display:block; font-size:13.5px; font-weight:600; margin-bottom:2px;}
+  .item .info span{font-size:11.5px; color:var(--ink-soft); line-height:1.4;}
+
+  #map{flex:1 1 auto; position:relative; min-width:0;}
+
+  .marker{
+    width:30px;height:38px;
+    cursor:pointer;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));
+  }
+
+  .maplibregl-popup-content{
+    font-family:'Inter', sans-serif;
+    padding:16px 18px !important;
+    border-radius:10px !important;
+    box-shadow:0 8px 22px rgba(14,36,56,.25) !important;
+    max-width:260px;
+  }
+  .pop-num{
+    display:inline-block;
+    background:var(--navy); color:#fff;
+    font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:11px;
+    padding:2px 8px; border-radius:20px;
+    margin-bottom:8px;
+  }
+  .pop-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700; font-size:15px; color:var(--navy);
+    margin:0 0 6px;
+  }
+  .pop-addr{font-size:12.5px; color:var(--ink-soft); line-height:1.55; margin:0;}
+
+  footer{
+    flex:0 0 auto; text-align:center; padding:8px;
+    font-size:11px; color:var(--ink-soft);
+    background:var(--card); border-top:1px solid var(--line);
+  }
+
+  @media (max-width:720px){
+    #sidebar{width:100%; position:absolute; z-index:5; height:40%; bottom:0; border-right:none; border-top:1px solid var(--line); box-shadow:0 -6px 20px rgba(0,0,0,.12);}
+    main{position:relative;}
+    #map{height:100%;}
+    header{padding:14px 16px;}
+    .stats{gap:14px;}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <div class="brand-icon">⚓</div>
+      <div>
+        <h1>SMK Jurusan Nautika Kapal Penangkap Ikan (NKPI)</h1>
+        <div class="tag">Peta Sebaran Sekolah · Provinsi Jawa Tengah</div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="countTotal">17</b><span>Sekolah</span></div>
+      <div class="stat"><b id="countKab">—</b><span>Kab/Kota</span></div>
+    </div>
+  </header>
+
+  <main>
+    <div id="sidebar">
+      <div class="search-box"><input id="search" type="text" placeholder="Cari nama sekolah atau kabupaten..."></div>
+      <div id="list"></div>
+    </div>
+    <div id="map"></div>
+  </main>
+
+  <footer>Sumber: Data SMK Perikanan di Jawa Tengah · Koordinat lokasi diperoleh melalui pencarian tempat.</footer>
+</div>
+
+<script>
+  const schools = [
+    { n:1, name:"SMK Negeri 2 Rembang", addr:"Jl. Raya Rembang - Lasem KM. 4, Pasarbanggi, Kabupaten Rembang", coord:[111.3829471, -6.7051352] },
+    { n:2, name:"SMK Negeri 1 Jepara", addr:"Jl. Gudang Sawo No.KM 1,5, Mulyoharjo I, Mulyoharjo, Kabupaten Jepara", coord:[110.6681334, -6.5770445] },
+    { n:3, name:"SMK Negeri 4 Pati", addr:"Jl. Rendole No. 1, Muktiharjo, Margorejo, Kabupaten Pati", coord:[111.0170924, -6.7376461] },
+    { n:4, name:"SMK Negeri 1 Giritontro", addr:"Jl. Raya Giritontro Km 4, Pracimantoro, Giritontro, Kabupaten Wonogiri", coord:[110.8667649, -8.0810643] },
+    { n:5, name:"SMK Negeri 2 Cilacap", addr:"Jl. Budi Utomo No.8, Sidakaya, Kec. Cilacap Selatan, Kabupaten Cilacap", coord:[109.0177578, -7.7278574] },
+    { n:6, name:"SMK Negeri 1 Puring", addr:"Jl. Selatan-selatan, Tambakmulyo, Kec. Puring, Kabupaten Kebumen", coord:[109.4909742, -7.7464127] },
+    { n:7, name:"SMK Negeri 4 Kendal", addr:"Jl. Soekarno-Hatta, Brangsong, Kec. Brangsong, Kabupaten Kendal", coord:[110.2303467, -6.9466537] },
+    { n:8, name:"SMK Negeri 4 Purworejo", addr:"Jl. Purwodadi - Grabag KM. 5, Briyan, Kec. Ngombol, Kabupaten Purworejo", coord:[109.9549598, -7.8213275] },
+    { n:9, name:"SMK Swasta Nusantara", addr:"Jl. RE Martadinata No.305, Karangasem Utara, Kabupaten Batang", coord:[109.7390799, -6.8927318] },
+    { n:10, name:"SMK Wira Bahari", addr:"Jl. Laks. Yos Sudarso No. 480, Bebel, Kec. Wonokerto, Kabupaten Pekalongan", coord:[109.6218543, -6.8831298] },
+    { n:11, name:"SMKS SUPM Yamipura Suradadi", addr:"Jl. Jangkar, Surodadi Lor, Kec. Suradadi, Kabupaten Tegal", coord:[109.2718672, -6.8795329] },
+    { n:12, name:"SMKN 1 Bulukamba", addr:"Jl. Raya Kluwut, Kemuning, Kec. Bulakamba, Kabupaten Brebes", coord:[108.9100865, -6.8722371] },
+    { n:13, name:"SMK Negeri 2 Songgom", addr:"Jl. Raksa Wijaya, Wetan, Karangsembung, Kec. Songgom, Kabupaten Brebes", coord:[109.0299581, -6.9804521] },
+    { n:14, name:"SMK Perikanan Irma", addr:"Jl. Sriwijaya No. 16, Bendan, Kec. Pekalongan Barat, Kota Pekalongan", coord:[109.660829, -6.892705] },
+    { n:15, name:"SUPM Negeri Tegal", addr:"Jl. Martoloyo No.22, Panggung, Kec. Tegal Timur, Kota Tegal", coord:[109.151816, -6.8553442] },
+    { n:16, name:"SMK Negeri 3 Tegal", addr:"Jl. Gajah Mada No.72 D, Pekauman, Kec. Tegal Barat, Kota Tegal", coord:[109.1337139, -6.8648686] },
+    { n:17, name:"SMK Swasta Perikanan Nusantara", addr:"Jl. Angsa No.11, Kalicilik, Kec. Demak, Kabupaten Demak", coord:[110.6296669, -6.8837854] }
+  ];
+
+  // count unique kab/kota
+  const kabSet = new Set(schools.map(s => s.addr.split(',').pop().trim()));
+  document.getElementById('countKab').textContent = kabSet.size;
+
+  const markerPinSVG = `
+    <svg class="marker" viewBox="0 0 30 38" xmlns="http://www.w3.org/2000/svg">
+      <path d="M15 0C6.7 0 0 6.7 0 15c0 10.5 15 23 15 23s15-12.5 15-23C30 6.7 23.3 0 15 0z" fill="#123049"/>
+      <circle cx="15" cy="15" r="8.5" fill="#e8a63c"/>
+    </svg>`;
+
+  const map = new maplibregl.Map({
+    container: 'map',
+    style: {
+      version: 8,
+      sources: {
+        osm: {
+          type: 'raster',
+          tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+          tileSize: 256,
+          attribution: '© OpenStreetMap contributors'
+        }
+      },
+      layers: [
+        { id:'bg', type:'background', paint:{'background-color':'#dfe9ea'} },
+        { id:'osm', type:'raster', source:'osm' }
+      ]
+    },
+    center: [110.1, -7.15],
+    zoom: 7.3
+  });
+  map.addControl(new maplibregl.NavigationControl(), 'top-right');
+
+  const markers = [];
+
+  function buildPopupHtml(s){
+    return `<div class="pop-num">#${s.n}</div>
+      <div class="pop-title">${s.name}</div>
+      <p class="pop-addr">${s.addr}</p>`;
+  }
+
+  map.on('load', () => {
+    schools.forEach(s => {
+      const el = document.createElement('div');
+      el.innerHTML = markerPinSVG;
+      el.style.cursor = 'pointer';
+
+      const popup = new maplibregl.Popup({ offset: 30 }).setHTML(buildPopupHtml(s));
+      const marker = new maplibregl.Marker({ element: el, anchor:'bottom' })
+        .setLngLat(s.coord)
+        .setPopup(popup)
+        .addTo(map);
+
+      el.addEventListener('click', () => setActive(s.n));
+      markers.push({ id:s.n, marker });
+    });
+  });
+
+  function setActive(n){
+    document.querySelectorAll('.item').forEach(it=>it.classList.remove('active'));
+    const el = document.querySelector(`.item[data-n="${n}"]`);
+    if(el){ el.classList.add('active'); el.scrollIntoView({block:'nearest', behavior:'smooth'}); }
+    const s = schools.find(x=>x.n===n);
+    const mk = markers.find(m=>m.id===n);
+    if(s && mk){
+      map.flyTo({ center: s.coord, zoom: 12, duration: 900 });
+      mk.marker.togglePopup();
+    }
+  }
+
+  function renderList(filter=''){
+    const list = document.getElementById('list');
+    list.innerHTML = '';
+    const f = filter.trim().toLowerCase();
+    schools.filter(s => !f || s.name.toLowerCase().includes(f) || s.addr.toLowerCase().includes(f))
+      .forEach(s=>{
+        const div = document.createElement('div');
+        div.className = 'item';
+        div.dataset.n = s.n;
+        div.innerHTML = `<div class="num">${s.n}</div>
+          <div class="info"><b>${s.name}</b><span>${s.addr}</span></div>`;
+        div.addEventListener('click', ()=>setActive(s.n));
+        list.appendChild(div);
+      });
+  }
+  renderList();
+
+  document.getElementById('search').addEventListener('input', e => renderList(e.target.value));
+</script>
+</body>
+</html>
